@@ -475,4 +475,10 @@ export default {
   "De entiteit hoort al bij deze ruimte; de kaart komt erbij.": "The entity already belongs to this room; the card is added.",
   "Knoppen": "Buttons",
   "Knop {n}": "Button {n}",
+  "Klimaat op afstand": "Remote climate",
+  "Knop om aan en uit te zetten": "Button to switch on and off",
+  "Temperatuur en duur": "Temperature and duration",
+  "°C · minuten": "°C · minutes",
+  "Ruiten ontdooien": "Defrost windows",
+  "voor- en achterruit mee verwarmen": "also heat front and rear window",
 };

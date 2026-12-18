@@ -172,7 +172,8 @@ export const styles = css`
   .strip::-webkit-scrollbar{display:none}
   /* soft shadows on the row's edges: right always, left once scrolled */
   .sfade{position:absolute;bottom:85px;height:calc(var(--card-h) + 12px);width:64px;pointer-events:none;z-index:2;opacity:0;transition:opacity .25s}
-  .sfade.r{right:0;background:linear-gradient(to left,rgba(0,0,0,.38),transparent);opacity:1}
+  .sfade.r{right:0;background:linear-gradient(to left,rgba(0,0,0,.38),transparent)}
+  .sfade.r.on{opacity:1}
   .sfade.l{left:var(--pad);background:linear-gradient(to right,rgba(0,0,0,.38),transparent)}
   .sfade.l.on{opacity:1}
   .strip::after{content:"";flex:none;width:var(--pad)}
@@ -294,7 +295,7 @@ export const styles = css`
   .card .socks button.on{background:rgba(255,255,255,.45)}
   .card .socks button.unavailable{opacity:.35}
   .card .socks button ha-icon{--mdc-icon-size:20px}
-  .card .socks button small{font-size:9px;font-weight:700;letter-spacing:.6px;line-height:1.25;text-transform:uppercase;opacity:.8;max-width:100%;padding:0 3px;overflow:hidden;text-align:center;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
+  .card .socks button small{font-size:9px;font-weight:700;letter-spacing:.3px;line-height:1.25;text-transform:uppercase;opacity:.8;max-width:100%;padding:0 3px;overflow:hidden;text-align:center;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:break-word}
   /* appliance: stop / power row at the bottom */
   .card.appl{padding-bottom:calc(var(--cp) + 34px + 10px)}
   .card.appl .ctl.row{position:absolute;left:var(--cp);right:var(--cp);bottom:var(--cp);width:auto;display:flex;gap:6px;grid-auto-rows:auto}
@@ -423,6 +424,7 @@ export const styles = css`
     .pmenu .cancel{display:block;margin-top:4px;height:46px;border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.08);color:#fff;font:inherit;font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;cursor:pointer}
   }
   .popup.wide .form .f{grid-template-columns:160px 1fr}
+  .popup .form .f>span{min-width:0}.popup .form .f small .eid,.popup .form .f .eid{display:block;overflow-wrap:anywhere;word-break:break-all}
   .popup .form .f{display:grid;grid-template-columns:140px 1fr;gap:10px;align-items:center;padding:10px 12px;margin-top:4px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);border-radius:var(--r-sm);font-size:13px;font-weight:600}
   /* card form: live preview on the left, sections on the right, the Opslaan row stays in view */
   .popup.cardf{padding-bottom:0;width:min(calc(var(--card-w) + 720px),calc(100vw - 32px));max-width:none}

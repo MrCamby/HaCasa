@@ -541,15 +541,35 @@ export function stripIcon(p, st, e) {
   const n = name(p.hass, e), hit = STRIP_ICONS.find(([re]) => re.test(n));
   return hit ? hit[1] : /steckdose|socket|outlet|plug|stekker|^.*\b\d+$/i.test(n) ? "mdi:power-socket-eu" : "mdi:toggle-switch-outline";
 }
+/** extra buttons of a vehicle card: remote climate (climate entity, or the kia_uvo service) */
+export function stripExtras(p, st) {
+  const cfg = cardCfg(p, st.id), out = [], lbl = cfg.climateName || t("Klimaat op afstand");
+  for (const c of st.climate || []) {
+    const s = p.hass.states[c.id], on = !!s && !["off", "unavailable", "unknown"].includes(s.state);
+    out.push({ key: c.id, icon: cfg.climateIcon || "mdi:car-defrost-front", label: lbl, on, unavailable: unavailable(s),
+      tap: () => p.call("climate", on ? "turn_off" : "turn_on", { entity_id: c.id }), hold: () => p.openPopup({ type: "climate", s }) });
+  }
+  if (st.kia) {
+    const s = st.kia.ac ? p.hass.states[st.kia.ac.id] : null, on = isOn(s);
+    out.push({ key: "kia:climate", icon: cfg.climateIcon || "mdi:car-defrost-front", label: lbl, on, unavailable: false,
+      tap: () => on ? p.call("kia_uvo", "stop_climate", { device_id: st.device })
+        : p.call("kia_uvo", "start_climate", { device_id: st.device, climate: true, temperature: cfg.climateTemp ?? 21, duration: cfg.climateMin ?? 10, defrost: !!cfg.climateDefrost, heating: cfg.climateDefrost ? "1" : "0" }),
+      hold: () => s ? p.openPopup({ type: "switch", e: st.kia.ac }) : null });
+  }
+  return out;
+}
 export function stripCard(p, st) {
-  const on = st.switches.filter(e => isOn(e.state)).length, un = st.switches.every(e => unavailable(e.state));
+  const extras = stripExtras(p, st);
+  const on = st.switches.filter(e => isOn(e.state)).length + extras.filter(x => x.on).length, un = st.switches.every(e => unavailable(e.state));
   const title = cardCfg(p, st.id).name || deviceName(p.hass, st.device);
-  const onNames = st.switches.filter(e => isOn(e.state)).map((e, i) => stripLabel(p, st, e, st.switches.indexOf(e)));
+  const onNames = [...extras.filter(x => x.on).map(x => x.label), ...st.switches.filter(e => isOn(e.state)).map(e => stripLabel(p, st, e, st.switches.indexOf(e)))];
+  const total = st.switches.length + extras.length;
   return html`<div class=${classMap({ card: true, pstrip: true, on: on > 0, unavailable: un })} ${pressDir(p, { tap: () => p.openPopup({ type: "strip", st }), hold: () => p.openPopup({ type: "strip", st }) })}>
     ${un ? ua() : nothing}
     <div class="n">${title}</div>
-    <div class="s">${un ? t("Onbereikbaar") : on ? (on <= 2 ? onNames.join(" · ") + " " + t("Aan").toLowerCase() : t("{n} van {m} aan", { n: on, m: st.switches.length })) : t("Alles uit")}</div>
-    <div class="socks">${st.switches.map((e, i) => html`<button class=${classMap({ on: isOn(e.state), unavailable: unavailable(e.state) })} title=${stripLabel(p, st, e, i)}
+    <div class="s">${un ? t("Onbereikbaar") : on ? (on <= 2 ? onNames.join(" · ") + " " + t("Aan").toLowerCase() : t("{n} van {m} aan", { n: on, m: total })) : t("Alles uit")}</div>
+    <div class="socks" lang=${p.hass?.language || "de"}>${extras.map(x => html`<button class=${classMap({ on: x.on, unavailable: x.unavailable })} title=${x.label}
+        ${pressDir(p, { tap: x.tap, hold: x.hold })}>${anyIco(x.icon)}<small>${x.label}</small></button>`)}${st.switches.map((e, i) => html`<button class=${classMap({ on: isOn(e.state), unavailable: unavailable(e.state) })} title=${stripLabel(p, st, e, i)}
         ${pressDir(p, { tap: () => p.call("switch", "toggle", { entity_id: e.id }), hold: () => p.openPopup({ type: "switch", e }) })}>
         ${anyIco(stripIcon(p, st, e))}<small>${stripLabel(p, st, e, i)}</small></button>`)}</div>
   </div>`;

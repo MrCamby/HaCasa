@@ -104,6 +104,13 @@ function classify(list, config = {}, hass = {}) {
   const byDev = new Map();
   for (const e of r.switches) if (e.reg.device_id && domain(e.id) === "switch") { if (!byDev.has(e.reg.device_id)) byDev.set(e.reg.device_id, []); byDev.get(e.reg.device_id).push(e); }
   for (const [dev, sw] of byDev) if (sw.length >= 2) { r.strips.push({ id: "device:" + dev, device: dev, switches: sw }); r.switches = r.switches.filter(e => !sw.includes(e)); }
+  // a vehicle among the "power strips": its climate entity (Toyota, …) or, for Hyundai/Kia (kia_uvo, no climate entity),
+  // the remote-climate service with the "air conditioner" binary sensor as its state, become buttons on the same card
+  for (const st of r.strips) {
+    st.climate = list.filter(e => domain(e.id) === "climate" && e.reg.device_id === st.device);
+    const kia = st.switches.some(e => e.reg.platform === "kia_uvo") || list.some(e => e.reg.device_id === st.device && e.reg.platform === "kia_uvo");
+    st.kia = kia && hass.services?.kia_uvo?.start_climate ? { ac: list.find(e => e.reg.device_id === st.device && domain(e.id) === "binary_sensor" && /_air_conditioner$/.test(e.id)) || null } : null;
+  }
   // a binary sensor without a known type on a device that already has a card (thermostat, appliance, …) is a detail of that
   // device ("remote start", "overlay"), not a card of its own; it stays on the Sensoren page as r.details
   const owned = new Set([...r.lights, ...r.switches, ...r.media, ...r.covers, ...r.climate, ...r.fans, ...r.locks, ...r.vacuums, ...r.humidifiers, ...r.cameras].map(e => e.reg.device_id));

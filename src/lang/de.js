@@ -352,4 +352,10 @@ export default {
   "De entiteit hoort al bij deze ruimte; de kaart komt erbij.": "Die Entität gehört schon zu diesem Raum; die Karte kommt dazu.",
   "Knoppen": "Knöpfe",
   "Knop {n}": "Knopf {n}",
+  "Klimaat op afstand": "Standklima",
+  "Knop om aan en uit te zetten": "Knopf zum Ein- und Ausschalten",
+  "Temperatuur en duur": "Temperatur und Dauer",
+  "°C · minuten": "°C · Minuten",
+  "Ruiten ontdooien": "Scheiben enteisen",
+  "voor- en achterruit mee verwarmen": "Front- und Heckscheibe mitheizen",
 };

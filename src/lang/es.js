@@ -224,4 +224,10 @@ export default {
   "Gemiddeld": "Promedio",
   "Knoppen": "Botones",
   "Knop {n}": "Botón {n}",
+  "Klimaat op afstand": "Climatización remota",
+  "Knop om aan en uit te zetten": "Botón para encender y apagar",
+  "Temperatuur en duur": "Temperatura y duración",
+  "°C · minuten": "°C · minutos",
+  "Ruiten ontdooien": "Desempañar lunas",
+  "voor- en achterruit mee verwarmen": "calentar también luna delantera y trasera",
 };
