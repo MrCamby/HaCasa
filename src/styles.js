@@ -171,6 +171,9 @@ export const styles = css`
   @media (pointer:coarse){ .strip{scroll-snap-type:x proximity} }
   .strip::-webkit-scrollbar{display:none}
   /* soft shadows on the row's edges: right always, left once scrolled */
+  .title .temp .mot{display:inline-flex;align-items:center;gap:7px;color:#fff}
+  .title .temp .mot i{width:7px;height:7px;border-radius:50%;background:#4cd964;box-shadow:0 0 0 0 rgba(76,217,100,.6);animation:motpulse 1.8s ease-out infinite}
+  @keyframes motpulse{0%{box-shadow:0 0 0 0 rgba(76,217,100,.6)}100%{box-shadow:0 0 0 8px rgba(76,217,100,0)}}
   .sfade{position:absolute;bottom:85px;height:calc(var(--card-h) + 12px);width:64px;pointer-events:none;z-index:2;opacity:0;transition:opacity .25s}
   .sfade.r{right:0;background:linear-gradient(to left,rgba(0,0,0,.38),transparent)}
   .sfade.r.on{opacity:1}

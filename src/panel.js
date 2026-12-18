@@ -567,10 +567,10 @@ class HacasaNova extends LitElement {
         </div>`; })}${more}</div>`;
   }
 
-  renderTitle(temp, title, sub, items, extra = nothing, pageKey = "home", aside = nothing, hum = null) {
+  renderTitle(temp, title, sub, items, extra = nothing, pageKey = "home", aside = nothing, hum = null, motionNow = false) {
     const i = items.length ? this.tick % items.length : 0;
     const date = new Date().toLocaleDateString(locale(), { weekday: "long", day: "numeric", month: "long" });
-    const eyebrow = [date, temp != null ? tw(t("{t}° binnen", { t: temp.toFixed(1) })) : "", hum != null ? t("{h}% luchtvochtigheid", { h: Math.round(hum) }) : ""].filter(Boolean);
+    const eyebrow = [date, temp != null ? tw(t("{t}° binnen", { t: temp.toFixed(1) })) : "", hum != null ? t("{h}% luchtvochtigheid", { h: Math.round(hum) }) : "", motionNow ? html`<span class="mot"><i></i>${t("Beweging")}</span>` : ""].filter(Boolean);
     return html`<section class=${classMap({ title: true, aside: aside !== nothing, editing: this.editing(pageKey) })} ${pressDir(this, { tap: () => {}, hold: () => canEdit(this) ? this.startEdit(pageKey) : this.openPopup({ type: "page", key: pageKey }) })}>
       <div class="tl">
         <div class="temp">${eyebrow.map((x, k) => html`${k ? html`<i class="dt"></i>` : nothing}<span>${x}</span>`)}</div>
@@ -628,13 +628,13 @@ class HacasaNova extends LitElement {
   }
 
   /** every card of a room as { key, label, tpl } (key = entity/device id or a fixed name) */
-  /** a room shows its lights, plugs (switches, power strips, plugs with a meter) and motion sensors by itself, as long as they work;
+  /** a room shows its lights and plugs (switches, power strips, plugs with a meter) by itself, as long as they work;
       everything else in the area comes through Add card (pages[room].add) and leaves with the bin. Groups, graphs and templates made for the room stay. */
   roomCards(r, all = false) {
     const list = this.roomAllCards(r);
     if (all) return list;
     const e = r.ents, pc = this.pageCfg(r.id), added = new Set([...(pc.add || []), ...(pc.keep || [])]), ok = x => !isDown(x);
-    const def = new Set([...e.lights.filter(ok), ...e.switches.filter(ok), ...e.motion.filter(ok)].map(x => x.id));
+    const def = new Set([...e.lights.filter(ok), ...e.switches.filter(ok)].map(x => x.id));   // motion shows in the title line, not as a card (Add card still adds one)
     for (const st of e.strips) if (st.switches.some(ok)) def.add(st.id);
     for (const a of e.appliances) if (a.power && !a.op && !isDown(a.power)) def.add(a.id);
     return list.filter(x => def.has(x.key) || added.has(x.key) || (x.alias || []).some(k => added.has(k)) || x.key.startsWith("group:") || x.key.startsWith("graph:") || x.key.startsWith("tpl") || (x.key.includes(".") && e.all.some(y => y.id === x.key && y.added)));
@@ -702,10 +702,11 @@ class HacasaNova extends LitElement {
     items.push(...this.applianceItems(e.appliances));
     for (const b of e.battery.filter(x => +x.state?.state <= (this.config.home?.lowBattery ?? 20))) items.push({ k: "battery", icon: "mdi:battery-20", title: name(this.hass, b), text: t("Batterij {n}%", { n: b.state.state }) });
     if (e.lights.length) items.push({ k: "lights", icon: "mdi:lightbulb-outline", title: t("Lampen"), text: r.lightsOn ? t("{n} van {m} aan", { n: r.lightsOn, m: e.lights.length }) : t("Alles uit") });
-    if (r.motion) items.push({ k: "motion", icon: "mdi:motion-sensor", title: t("Beweging"), text: r.motionOn ? t("Nu") : relTime(r.motion.last_changed) });
+    // motion lives in the title line, not as a card: "Beweging · nu" comes first while someone is there, otherwise when it was last seen
+    if (r.motion) { const it = { k: "motion", icon: "mdi:motion-sensor", title: t("Beweging"), text: r.motionOn ? t("Nu") : t("laatst {time}", { time: relTime(r.motion.last_changed) }) }; if (r.motionOn) items.unshift(it); else items.push(it); }
     const editing = this.editing(r.id), cards = editing ? [editStrip(this, r.id)] : this.applyPage(r.id, this.roomCards(r)).map(c => c.tpl);
     return html`
-      ${this.renderTitle(r.temp, r.name, "", this.tickerOn(r.id, items), this.renderPills(null, r.id), r.id, nothing, r.hum)}
+      ${this.renderTitle(r.temp, r.name, "", this.tickerOn(r.id, items), this.renderPills(null, r.id), r.id, nothing, r.hum, r.motionOn)}
       ${editing ? editTools(this, r.id) : nothing}
       <div class="strip" @pointerdown=${this._stripDown} @wheel=${this._stripWheel} @scroll=${this._stripScroll}>${cards}</div>${this.stripFades()}
       ${!cards.length ? html`<div class="empty">${t("Geen apparaten in deze ruimte.")}</div>` : nothing}

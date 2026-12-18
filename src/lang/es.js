@@ -230,4 +230,5 @@ export default {
   "°C · minuten": "°C · minutos",
   "Ruiten ontdooien": "Desempañar lunas",
   "voor- en achterruit mee verwarmen": "calentar también luna delantera y trasera",
+  "laatst {time}": "última {time}",
 };

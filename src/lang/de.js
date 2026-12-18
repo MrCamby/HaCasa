@@ -358,4 +358,5 @@ export default {
   "°C · minuten": "°C · Minuten",
   "Ruiten ontdooien": "Scheiben enteisen",
   "voor- en achterruit mee verwarmen": "Front- und Heckscheibe mitheizen",
+  "laatst {time}": "zuletzt {time}",
 };

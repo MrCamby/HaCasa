@@ -481,4 +481,5 @@ export default {
   "°C · minuten": "°C · minutes",
   "Ruiten ontdooien": "Defrost windows",
   "voor- en achterruit mee verwarmen": "also heat front and rear window",
+  "laatst {time}": "last {time}",
 };
