@@ -222,4 +222,6 @@ export default {
   "Afgelopen {n} uur": "Últimas {n} horas",
   "Afgelopen {n} dagen": "Últimos {n} días",
   "Gemiddeld": "Promedio",
+  "Knoppen": "Botones",
+  "Knop {n}": "Botón {n}",
 };

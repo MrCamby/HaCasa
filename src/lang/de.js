@@ -350,4 +350,6 @@ export default {
   "Geen onbereikbare apparaten, lege batterijen of updates": "Keine unerreichbaren Geräte, leeren Batterien oder Updates",
   "In deze ruimte": "In diesem Raum",
   "De entiteit hoort al bij deze ruimte; de kaart komt erbij.": "Die Entität gehört schon zu diesem Raum; die Karte kommt dazu.",
+  "Knoppen": "Knöpfe",
+  "Knop {n}": "Knopf {n}",
 };

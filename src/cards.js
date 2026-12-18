@@ -515,17 +515,43 @@ export function roomCameraCard(p, e) {
   </div>`;
 }
 
-/** power strip: one card, one button per socket (tap toggles, hold = details) */
+/** power strip: one card, one button per switch of a device (tap toggles, hold = details).
+    Not every device with several switches is a power strip (a car: climate, charging, defrost), so each button shows the
+    switch's own name (without the device name in front) and its own icon; both can be changed in the card settings. */
+const STRIP_ICONS = [
+  [/abfahrt|departure|vertrek/i, "mdi:car-clock"], [/warnblink|hazard|alarmlicht/i, "mdi:car-light-alert"],
+  [/klima|climate|air ?con|a\/?c\b|hvac|vorklim|precondition/i, "mdi:air-conditioner"], [/lad(en|ung)|charg|laad|wallbox/i, "mdi:ev-station"],
+  [/defrost|enteis|scheibe|window heat|ruit/i, "mdi:car-defrost-front"], [/sitz|seat|stoel/i, "mdi:car-seat-heater"], [/lenk|steering|stuur/i, "mdi:steering"],
+  [/heiz|heat|verwarm/i, "mdi:radiator"], [/schloss|lock|slot|verriegel/i, "mdi:car-key"], [/licht|light|lamp/i, "mdi:lightbulb-outline"],
+  [/usb/i, "mdi:usb-port"], [/l[üu]fter|fan|ventil/i, "mdi:fan"], [/pump/i, "mdi:pump"],
+];
+/** the button text: the card setting, else the switch's name without the device name in front of it */
+export function stripLabel(p, st, e, i) {
+  const own = cardCfg(p, st.id).buttons?.[e.id]?.name || cardCfg(p, e.id).name;
+  if (own) return own;
+  const full = name(p.hass, e), dev = deviceName(p.hass, st.device) || "";
+  const short = (dev && full.toLowerCase().startsWith(dev.toLowerCase()) ? full.slice(dev.length).replace(/^[\s:·\-–_]+/, "") : full)
+    .replace(/\s+(aktiviert|aktiv|enabled|activated|ingeschakeld)$/i, "");   // "Geplante Abfahrt 1 aktiviert" -> "Geplante Abfahrt 1"
+  return short && short !== full ? short : short || String(i + 1);
+}
+/** the button icon: the card setting, else the switch's own icon (Home Assistant), else a guess from its name, else a socket */
+export function stripIcon(p, st, e) {
+  const own = cardCfg(p, st.id).buttons?.[e.id]?.icon || cardCfg(p, e.id).icon || e.state?.attributes?.icon || e.reg?.icon;
+  if (own) return own;
+  const n = name(p.hass, e), hit = STRIP_ICONS.find(([re]) => re.test(n));
+  return hit ? hit[1] : /steckdose|socket|outlet|plug|stekker|^.*\b\d+$/i.test(n) ? "mdi:power-socket-eu" : "mdi:toggle-switch-outline";
+}
 export function stripCard(p, st) {
   const on = st.switches.filter(e => isOn(e.state)).length, un = st.switches.every(e => unavailable(e.state));
   const title = cardCfg(p, st.id).name || deviceName(p.hass, st.device);
+  const onNames = st.switches.filter(e => isOn(e.state)).map((e, i) => stripLabel(p, st, e, st.switches.indexOf(e)));
   return html`<div class=${classMap({ card: true, pstrip: true, on: on > 0, unavailable: un })} ${pressDir(p, { tap: () => p.openPopup({ type: "strip", st }), hold: () => p.openPopup({ type: "strip", st }) })}>
     ${un ? ua() : nothing}
     <div class="n">${title}</div>
-    <div class="s">${un ? t("Onbereikbaar") : on ? t("{n} van {m} aan", { n: on, m: st.switches.length }) : t("Alles uit")}</div>
-    <div class="socks">${st.switches.map((e, i) => html`<button class=${classMap({ on: isOn(e.state), unavailable: unavailable(e.state) })} title=${label(p, e)}
+    <div class="s">${un ? t("Onbereikbaar") : on ? (on <= 2 ? onNames.join(" · ") + " " + t("Aan").toLowerCase() : t("{n} van {m} aan", { n: on, m: st.switches.length })) : t("Alles uit")}</div>
+    <div class="socks">${st.switches.map((e, i) => html`<button class=${classMap({ on: isOn(e.state), unavailable: unavailable(e.state) })} title=${stripLabel(p, st, e, i)}
         ${pressDir(p, { tap: () => p.call("switch", "toggle", { entity_id: e.id }), hold: () => p.openPopup({ type: "switch", e }) })}>
-        ${anyIco(cardCfg(p, e.id).icon || "mdi:power-socket-eu")}<small>${cardCfg(p, e.id).name || (i + 1)}</small></button>`)}</div>
+        ${anyIco(stripIcon(p, st, e))}<small>${stripLabel(p, st, e, i)}</small></button>`)}</div>
   </div>`;
 }
 

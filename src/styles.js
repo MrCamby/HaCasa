@@ -290,11 +290,11 @@ export const styles = css`
   /* power strip sockets */
   .card.pstrip{padding-bottom:92px}
   .card .socks{position:absolute;left:var(--cp);right:var(--cp);bottom:var(--cp);display:flex;gap:6px}
-  .card .socks button{flex:1;height:56px;border:1px solid var(--line);border-radius:var(--r-sm);background:rgba(255,255,255,.1);color:#fff;cursor:pointer;display:grid;place-items:center;gap:2px;font:inherit;-webkit-tap-highlight-color:transparent;user-select:none}
+  .card .socks button{flex:1;min-width:0;height:62px;border:1px solid var(--line);border-radius:var(--r-sm);background:rgba(255,255,255,.1);color:#fff;cursor:pointer;display:grid;place-items:center;gap:2px;font:inherit;-webkit-tap-highlight-color:transparent;user-select:none}
   .card .socks button.on{background:rgba(255,255,255,.45)}
   .card .socks button.unavailable{opacity:.35}
   .card .socks button ha-icon{--mdc-icon-size:20px}
-  .card .socks button small{font-size:9px;font-weight:700;letter-spacing:1px;text-transform:uppercase;opacity:.8;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .card .socks button small{font-size:9px;font-weight:700;letter-spacing:.6px;line-height:1.25;text-transform:uppercase;opacity:.8;max-width:100%;padding:0 3px;overflow:hidden;text-align:center;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
   /* appliance: stop / power row at the bottom */
   .card.appl{padding-bottom:calc(var(--cp) + 34px + 10px)}
   .card.appl .ctl.row{position:absolute;left:var(--cp);right:var(--cp);bottom:var(--cp);width:auto;display:flex;gap:6px;grid-auto-rows:auto}
